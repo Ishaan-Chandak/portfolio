@@ -140,7 +140,7 @@ if(coreBuild>=1&&!monoReady){monoReady=true;monoLastInput=t;monoBurst=-100}
 if(!reduced&&!paused&&!monoDrag&&t-monoLastInput>3.5&&monoReady){const target=-.24+.37*Math.sin((t-monoLastInput-3.5)*.38);monoYaw=lerp(monoYaw,target,.025);monoPitch=lerp(monoPitch,.13+.055*Math.sin(t*.4),.02)}
 const cx=w*.5,cy=h*.49,S=Math.min(w/5.7,h/4.8),ca=Math.cos(monoYaw),sa=Math.sin(monoYaw),cp=Math.cos(monoPitch),sp=Math.sin(monoPitch);
 function rotate(v){const [x,y,z]=v,X=x*ca+z*sa,Z=-x*sa+z*ca;return [X,y*cp-Z*sp,y*sp+Z*cp]}
-function project(v){const [X,Y,D]=rotate(v),f=9/(9-D);return [cx+X*S*f,cy-Y*S*f,D]}
+function project(v){const [X,Y,D]=rotate(v),f=9/Math.max(2.4,9-D);return [cx+X*S*f,cy-Y*S*f,D]}
 const glow=g.createRadialGradient(cx-w*.15,cy-h*.12,0,cx,cy,Math.max(w,h)*.58);
 glow.addColorStop(0,'#f18d5526');glow.addColorStop(.55,'#b85f3a0c');glow.addColorStop(1,'#0000');g.fillStyle=glow;g.fillRect(0,0,w,h);
 g.save();g.strokeStyle='#e9b68b12';g.lineWidth=.65;const grid=32;for(let x=16;x<w;x+=grid)line(g,[x,0],[x,h],'#c9a7910c',.6);for(let y=16;y<h;y+=grid)line(g,[0,y],[w,y],'#c9a7910c',.6);
