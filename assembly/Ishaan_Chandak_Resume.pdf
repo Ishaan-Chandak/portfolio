@@ -1,0 +1,135 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 7 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 8 0 R >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+7 0 obj
+<< /Length 4705 >>
+stream
+0.10 0.13 0.16 rg BT /F2 24 Tf 1 0 0 1 40 797.00 Tm (Ishaan Chandak) Tj ET
+0.65 0.27 0.15 rg BT /F1 10 Tf 1 0 0 1 40 777.00 Tm (Software Engineer | Applied AI/ML Researcher) Tj ET
+0.34 0.36 0.39 rg BT /F1 8.7 Tf 1 0 0 1 40 763.00 Tm (github.com/Ishaan-Chandak  |  linkedin.com/in/ishaan-chandak-558b0822b) Tj ET
+0.65 0.27 0.15 RG 0.75 w 40 753 m 555 753 l S
+0.10 0.13 0.16 rg BT /F1 10.4 Tf 1 0 0 1 40 737.00 Tm (Software engineer building reliable production systems and conducting applied ML research, with a) Tj ET
+0.10 0.13 0.16 rg BT /F1 10.4 Tf 1 0 0 1 40 724.00 Tm (long-term interest in dependable AI and accessible health technology.) Tj ET
+0.65 0.27 0.15 rg BT /F2 10.5 Tf 1 0 0 1 40 702.00 Tm (EDUCATION) Tj ET
+0.82 0.83 0.84 RG 0.45 w 40 698 m 555 698 l S
+0.10 0.13 0.16 rg BT /F2 10 Tf 1 0 0 1 40 682.00 Tm (VJTI, Mumbai | B.Tech, Information Technology | 2021-2025) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 667.00 Tm (- CPI: 9.00/10. Coursework includes algorithms, operating systems, databases, networks, AI/ML, linear) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 654.00 Tm (algebra and parallel computing.) Tj ET
+0.65 0.27 0.15 rg BT /F2 10.5 Tf 1 0 0 1 40 634.00 Tm (PROFESSIONAL EXPERIENCE) Tj ET
+0.82 0.83 0.84 RG 0.45 w 40 630 m 555 630 l S
+0.10 0.13 0.16 rg BT /F2 10 Tf 1 0 0 1 40 614.00 Tm (Goldman Sachs | Analyst, Bengaluru | Jul 2025-Present) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 599.00 Tm (- Developed Java \(Quarkus\) microservices integrating eTask with Teams and Power Automate for a) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 586.00 Tm (platform supporting approximately 40,000 users. Investigated distributed production integration issues.) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 573.00 Tm (- Architected hybrid AWS ETL \(S3, Lambda, Glue, EventBridge, SQS, Aurora\) ingesting 15+ enterprise) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 560.00 Tm (datasets into Celonis.) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 547.00 Tm (- Developed AI-powered data masking with Microsoft Presidio and LLM-based PII detection; evaluated 10+) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 534.00 Tm (models and collaborated with four cross-functional teams.) Tj ET
+0.10 0.13 0.16 rg BT /F2 10 Tf 1 0 0 1 40 518.00 Tm (Goldman Sachs | Summer Analyst, Hyderabad | Jun-Jul 2024) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 503.00 Tm (- Automated weekly reporting using Go and internal APIs; built validation, logging, error handling, tests and) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 490.00 Tm (GitLab CI/CD. Reduced operational overhead by 40%.) Tj ET
+0.10 0.13 0.16 rg BT /F2 10 Tf 1 0 0 1 40 474.00 Tm (Techligence | Web Development Intern | Nov 2023-Jan 2024) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 459.00 Tm (- Developed React and Redux Toolkit features and a code-transfer pipeline for embedded devices.) Tj ET
+0.10 0.13 0.16 rg BT /F2 10 Tf 1 0 0 1 40 443.00 Tm (Indian Oil Corporation | Software Intern | Jun-Aug 2023) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 428.00 Tm (- Automated training nominations using Apps Script and Sheets; built Looker Studio dashboards and saved) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 415.00 Tm (3-4 hours/week.) Tj ET
+0.65 0.27 0.15 rg BT /F2 10.5 Tf 1 0 0 1 40 395.00 Tm (SELECTED ENGINEERING PROJECTS) Tj ET
+0.82 0.83 0.84 RG 0.45 w 40 391 m 555 391 l S
+0.10 0.13 0.16 rg BT /F2 10 Tf 1 0 0 1 40 375.00 Tm (EventFlow | Reliable webhook delivery | Nov 2026-Present) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 360.00 Tm (- Spring Boot, PostgreSQL and Redis Streams. Implemented transactional outbox, idempotency,) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 347.00 Tm (at-least-once delivery, lease recovery and exponential-backoff retries.) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 334.00 Tm (- Backpressure, rate limiting, circuit breakers and endpoint-level bulkheads. Achieved 2.65x throughput) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 321.00 Tm (scaling 4 to 12 workers across 10,000 events with zero benchmark failures.) Tj ET
+0.10 0.13 0.16 rg BT /F2 10 Tf 1 0 0 1 40 305.00 Tm (BolChaal | Multilingual agentic navigation | Nov 2026-Present) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 290.00 Tm (- Landmark-first conversational navigation, context-aware voice agents with English/Hindi/Kannada) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 277.00 Tm (detection, geospatial landmark retrieval and location-aware guidance.) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 264.00 Tm (- Finalist, Whispr x Scaler Build for Bharat Hackathon 2026.) Tj ET
+0.42 0.44 0.46 rg BT /F1 8 Tf 1 0 0 1 40 25.00 Tm (Ishaan Chandak / 1) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Length 5085 >>
+stream
+0.10 0.13 0.16 rg BT /F2 19 Tf 1 0 0 1 40 797.00 Tm (Ishaan Chandak) Tj ET
+0.65 0.27 0.15 rg BT /F1 10 Tf 1 0 0 1 40 777.00 Tm (Software Engineer | Applied AI/ML Researcher) Tj ET
+0.34 0.36 0.39 rg BT /F1 8.7 Tf 1 0 0 1 40 763.00 Tm (github.com/Ishaan-Chandak  |  linkedin.com/in/ishaan-chandak-558b0822b) Tj ET
+0.65 0.27 0.15 RG 0.75 w 40 753 m 555 753 l S
+0.65 0.27 0.15 rg BT /F2 10.5 Tf 1 0 0 1 40 730.00 Tm (APPLIED RESEARCH) Tj ET
+0.82 0.83 0.84 RG 0.45 w 40 726 m 555 726 l S
+0.10 0.13 0.16 rg BT /F2 10 Tf 1 0 0 1 40 710.00 Tm (Acoustic-based tuberculosis detection | VJTI | Dec 2024-May 2025) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 695.00 Tm (- Undergraduate research assistant and team lead. Developed MFCC cough-audio preprocessing and CNN) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 682.00 Tm (classifier fused with symptom metadata, achieving 96.67% accuracy on DREAM CODA.) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 669.00 Tm (- Collaborated with KEM Hospital staff on symptom questions and presented at the ICMR India Innovation) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 656.00 Tm (Summit. Planned outreach with ASHA workers.) Tj ET
+0.10 0.13 0.16 rg BT /F2 10 Tf 1 0 0 1 40 640.00 Tm (Depth-aware mango detection and grading | VJTI | Dec 2024-May 2025) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 625.00 Tm (- Built multi-task detection, size grading and ripeness classification using RF-DETR, DINOv2-S, Depth) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 612.00 Tm (Anything V2 and multi-scale deformable cross-attention.) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 599.00 Tm (- Evaluated 2,148 images and 5,088 mangoes: 93.9% mAP@0.5, 94.0% ripeness and 83.2% size accuracy on) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 586.00 Tm (held-out tests; 49.9% fewer parameters than separate models.) Tj ET
+0.65 0.27 0.15 rg BT /F2 10.5 Tf 1 0 0 1 40 566.00 Tm (RESEARCH PREPRINTS AND MANUSCRIPTS) Tj ET
+0.82 0.83 0.84 RG 0.45 w 40 562 m 555 562 l S
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 549.00 Tm (- Fruit Size Estimation by Integrating Depth Data Calculated Using Monocular Images - SSRN preprint,) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 536.00 Tm (2025 \(not peer-reviewed\). DOI: 10.2139/ssrn.5192622.) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 523.00 Tm (- Monocular Depth-Aware Multi-Task Mango Detection with Size and Ripeness Classification - unpublished) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 510.00 Tm (manuscript, 2026.) Tj ET
+0.65 0.27 0.15 rg BT /F2 10.5 Tf 1 0 0 1 40 490.00 Tm (TECHNICAL SKILLS) Tj ET
+0.82 0.83 0.84 RG 0.45 w 40 486 m 555 486 l S
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 40 473.00 Tm (Languages: Python, C++, Java, Go, SQL, JavaScript/TypeScript.) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 40 460.00 Tm (ML and frameworks: PyTorch, TensorFlow, OpenCV, scikit-learn, Quarkus, Spring Boot, React.) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 40 447.00 Tm (Data/cloud: PostgreSQL, Redis, DynamoDB, Firebase, AWS \(S3, Lambda, Glue, SQS, Aurora\).) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 40 434.00 Tm (Tools: Git/GitHub, Linux, Docker, JUnit, Testcontainers, GitLab CI/CD.) Tj ET
+0.65 0.27 0.15 rg BT /F2 10.5 Tf 1 0 0 1 40 414.00 Tm (ACHIEVEMENTS AND LEADERSHIP) Tj ET
+0.82 0.83 0.84 RG 0.45 w 40 410 m 555 410 l S
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 397.00 Tm (- AIR 9, Codex Competitive Programming Contest, IIIT Sri City \(2024\).) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 384.00 Tm (- State Rank 191, MHT-CET, 99.83 percentile \(2021\).) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 371.00 Tm (- Execution Head, Pratibimb, VJTI \(2024\): coordinated teams and vendors for 30+ events.) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 358.00 Tm (- Executive Coordinator, Community of Coders \(2023-24\): workshops for 800+ students and mentorship) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 345.00 Tm (for 10+ juniors.) Tj ET
+0.65 0.27 0.15 rg BT /F2 10.5 Tf 1 0 0 1 40 325.00 Tm (CERTIFICATIONS AND COMMUNITY) Tj ET
+0.82 0.83 0.84 RG 0.45 w 40 321 m 555 321 l S
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 308.00 Tm (- Machine Learning Specialization, DeepLearning.AI and Stanford University, Coursera \(Apr 2024\).) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 295.00 Tm (- LLM Engineering, Udemy \(in progress\); Google Study Jam \(Oct 2023\).) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 282.00 Tm (- Healing Fields Foundation \(Jul 2026\): co-authored a USD 250,000 healthcare-access grant proposal pitch) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 269.00 Tm (deck.) Tj ET
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 45 256.00 Tm (- Goldman Sachs Community TeamWorks volunteer \(Jun 2023\).) Tj ET
+0.65 0.27 0.15 rg BT /F2 10.5 Tf 1 0 0 1 40 236.00 Tm (PROJECT LINKS) Tj ET
+0.82 0.83 0.84 RG 0.45 w 40 232 m 555 232 l S
+0.10 0.13 0.16 rg BT /F1 10 Tf 1 0 0 1 40 219.00 Tm (github.com/Ishaan-Chandak/eventflow  |  github.com/DEVelooper29/BolChaal) Tj ET
+0.42 0.44 0.46 rg BT /F1 8 Tf 1 0 0 1 40 25.00 Tm (Ishaan Chandak / 2) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Title (Ishaan Chandak - Resume) /Author (Ishaan Chandak) >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000393 00000 n 
+0000000463 00000 n 
+0000000538 00000 n 
+0000005294 00000 n 
+0000010430 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R /Info 9 0 R >>
+startxref
+10509
+%%EOF
