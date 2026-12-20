@@ -190,7 +190,7 @@ for(let stage=0;stage<3;stage++){const A=peripheral[stage],B=peripheral[stage+1]
 const neighbors=fabricNodes.map(()=>new Set());fabricEdges.forEach(e=>{neighbors[e.a].add(e.b);neighbors[e.b].add(e.a)});
 let netYaw=-.32,netPitch=.16,netDrag=null,netPointer=null,netLastInput=-100,netTrigger=-100,netReady=false,netHighlight=-1,netStrength=0;
 function localPoint(e){const r=coreCanvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
-function activateNet(){if(!reduced)netTrigger=performance.now()/1000}
+function activateNet(){if(!reduced&&coreBuild>=.96)netTrigger=performance.now()/1000}
 coreCanvas.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')netPointer=localPoint(e)});
 coreCanvas.addEventListener('pointermove',e=>{if(netDrag){const dx=e.clientX-netDrag.x,dy=e.clientY-netDrag.y;if(Math.hypot(dx,dy)>4)netDrag.moved=true;netYaw=clamp(netDrag.yaw+dx*.008,-1.05,1.05);netPitch=clamp(netDrag.pitch+dy*.007,-.65,.65);netLastInput=performance.now()/1000;netPointer=null}else if(e.pointerType==='mouse'||e.pointerType==='pen')netPointer=localPoint(e)});
 coreCanvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;netDrag={x:e.clientX,y:e.clientY,yaw:netYaw,pitch:netPitch,moved:false};netPointer=null;netLastInput=performance.now()/1000;coreCanvas.setPointerCapture(e.pointerId)});
@@ -200,7 +200,7 @@ coreCanvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp
 function core(g,w,h,t){
 const prog=reduced?1:coreBuild;
 if(prog<.04){netReady=false;netHighlight=-1;netStrength=0}
-if(prog>=1&&!netReady){netReady=true;netLastInput=t;netTrigger=reduced?-100:t}
+if(prog>=1&&!netReady){netReady=true;netLastInput=t}
 if(!reduced&&!paused&&!netDrag&&netReady&&t-netLastInput>4){netYaw=lerp(netYaw,-.30+.18*Math.sin((t-netLastInput-4)*.35),.025);netPitch=lerp(netPitch,.16+.055*Math.sin(t*.31),.02)}
 const cx=w*.50,cy=h*.49,S=Math.min(w/5.9,h/4.55),ca=Math.cos(netYaw),sa=Math.sin(netYaw),cp=Math.cos(netPitch),sp=Math.sin(netPitch),roll=-.13,cr=Math.cos(roll),sr=Math.sin(roll);
 function project(v){const [x,y,z]=v,X=x*ca+z*sa,Z=-x*sa+z*ca,Y=y*cp-Z*sp,D=y*sp+Z*cp,f=8/Math.max(2.6,8-D);return [cx+(X*cr-Y*sr)*S*f,cy-(X*sr+Y*cr)*S*f,D,f]}
