@@ -8,8 +8,8 @@ const host=document.querySelector('#atlas-space'),cv=document.querySelector('#sp
 if(host&&cv)try{boot()}catch(e){console.warn('Atlas spatial mode unavailable:',e);document.body.classList.add('atlas-fallback');document.querySelector('#atlas-notice').textContent='Spatial mode unavailable. Reading archive remains available.'}
 function boot(){
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.97;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x141411);scene.fog=new THREE.Fog(0x141411,65,150);
-const camera=new THREE.PerspectiveCamera(43,1,.1,150);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x141411);scene.fog=new THREE.Fog(0x141411,100,180);
+const camera=new THREE.PerspectiveCamera(43,1,.1,220);
 const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.09);scene.environment=env.texture;scene.environmentIntensity=.48;room.dispose();pmrem.dispose();
 scene.add(new THREE.HemisphereLight(0xe7dcc8,0x48423a,1.15));
 const lighting=(c,n,x,y,z)=>{const l=new THREE.DirectionalLight(c,n);l.position.set(x,y,z);scene.add(l);return l};
@@ -41,41 +41,93 @@ const stations=[
 ];
 const exhibits=[],animated=[],clickables=[];let selected=0,desired=0,position=0;
 
+
 const world=new THREE.Group();scene.add(world);
 const floor=new THREE.Group();world.add(floor);
-const locations=[V(0,0,0),V(-7.8,0,-6.6),V(7.8,0,-6.6),V(-9.2,0,5.8),V(9.2,0,5.8),V(0,0,-12.8),V(0,0,10.6)];
+const locations=[V(0,0,0),V(-8,0,-7.2),V(8,0,-7.2),V(-8,0,7.2),V(8,0,7.2),V(0,0,-13.8),V(0,0,13.8)];
 const groups=[],bridges=[],districts=[],pickables=[];
-const baseMaterial=material(0x3b3930,.25,.72),deckMaterial=material(0x59564a,.18,.75),edgeMaterial=material(0x9c7952,.55,.48);
-const terrainGeo=new THREE.CylinderGeometry(1,1,1,6);
-function districtBase(g,index){
- const b=new THREE.Group();g.add(b);
- const r=index===0?4.5:4.20;
- const block=mesh(b,terrainGeo,baseMaterial,0,-2.36,0);block.scale.set(r,.85,r*.88);block.rotation.y=Math.PI/6;
- const rim=mesh(b,terrainGeo,edgeMaterial,0,-1.94,0);rim.scale.set(r,.07,r*.88);rim.rotation.y=Math.PI/6;
- const deck=mesh(b,terrainGeo,deckMaterial,0,-1.89,0);deck.scale.set(r*.97,.045,r*.85);deck.rotation.y=Math.PI/6;
- const under=mesh(b,terrainGeo,mats.dark,0,-2.86,0);under.scale.set(r*.85,.16,r*.74);under.rotation.y=Math.PI/6;
- for(let k=0;k<6;k++){const a=k*TAU/6+Math.PI/6;const p=V(Math.cos(a)*r*.78,-2.78,Math.sin(a)*r*.69);box(b,.16,.055,.16,p.x,p.y,p.z,mats.copper,.01)}
- const hit=mesh(b,new THREE.CylinderGeometry(r*.98,r*.98,.05,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,-1.85,0);hit.rotation.y=Math.PI/6;hit.userData.chapter=index;pickables.push(hit);
- return b
+const ground=material(0x393d36,.03,.93), asphalt=material(0x24292a,.02,.88), pavement=material(0x8c8677,.04,.83), turf=material(0x455742,.02,.93), lake=material(0x35555a,.22,.33);
+const cityMat=[material(0xaaa293,.12,.70),material(0x797d78,.14,.66),material(0x565e60,.32,.48),material(0x96765e,.10,.75),material(0xc2b7a1,.10,.72),material(0x4d5355,.30,.48)];
+const glass=material(0x678087,.35,.35),windowDark=material(0x35464b,.28,.44),windowWarm=material(0xc7b28c,.06,.65),roof=material(0x525650,.18,.77), bark=material(0x65523f,.03,.9), leaves=[material(0x556d4a,.02,.94),material(0x71835c,.02,.92),material(0x3d5947,.02,.94)];
+// Instancing for repeating city detail. Every building has a designed facade,
+// roof equipment and a physical footprint; no individual draw call per window.
+const batches=new Map(),cubeGeo=new THREE.BoxGeometry(1,1,1),treeGeo=new THREE.IcosahedronGeometry(1,1),trunkGeo=new THREE.CylinderGeometry(1,1,1,7),dummy=new THREE.Object3D();
+function inst(geo,mat,x,y,z,w,h,d,rot=0){const k=geo.uuid+mat.uuid;if(!batches.has(k))batches.set(k,{geo,mat,items:[]});dummy.position.set(x,y,z);dummy.rotation.set(0,rot,0);dummy.scale.set(w,h,d);dummy.updateMatrix();batches.get(k).items.push(dummy.matrix.clone())}
+const ib=(mat,x,y,z,w,h,d,rot=0)=>inst(cubeGeo,mat,x,y,z,w,h,d,rot);
+function tree(x,z,n){const h=.36+hash(n)*.30;inst(trunkGeo,bark,x,-1.70+h*.36,z,.045,h*.75,.045);inst(treeGeo,leaves[n%3],x,-1.65+h,z,.22+h*.14,.25+h*.25,.22+h*.14);inst(treeGeo,leaves[(n+1)%3],x+.11,-1.58+h,z+.06,.18,.20,.18)}
+function building(x,z,w,d,h,n){
+ const base=-1.76,mat=cityMat[n%cityMat.length],tall=h>2.3;
+ ib(pavement,x,base+.035,z,w+.16,.07,d+.16);
+ ib(mat,x,base+h/2,z,w,h,d);
+ ib(roof,x,base+h+.045,z,w+.06,.09,d+.06);
+ const stories=Math.max(1,Math.floor(h/.29)),floorH=h/stories;
+ const facade=tall?windowDark:glass;
+ for(let k=0;k<stories;k++){
+  const y=base+(k+.52)*floorH;
+  const nx=Math.max(1,Math.floor(w/.29)),nz=Math.max(1,Math.floor(d/.29));
+  for(let j=0;j<nx;j++){const xx=x+(j-(nx-1)/2)*w/nx,wm=hash(n*71+k*19+j)>.88?windowWarm:facade;ib(wm,xx,y,z+d/2+.006,w/nx*.60,floorH*.56,.018);ib(facade,xx,y,z-d/2-.006,w/nx*.60,floorH*.56,.018)}
+  for(let j=0;j<nz;j++){const zz=z+(j-(nz-1)/2)*d/nz;ib(facade,x+w/2+.006,y,zz,.018,floorH*.56,d/nz*.60);ib(facade,x-w/2-.006,y,zz,.018,floorH*.56,d/nz*.60)}
+  if(tall&&k%2===0){ib(mat,x,y-floorH*.47,z,w+.035,.038,d+.035)}
+ }
+ if(tall){ib(roof,x,base+h+.16,z,w*.64,.23,d*.60);ib(mat,x,base+h+.32,z,w*.28,.14,d*.28);if(n%3===0){ib(roof,x,base+h+.55,z,.035,.6,.035)}}
+ else {ib(roof,x+w*.19,base+h+.14,z-d*.17,w*.28,.17,d*.29)}
+ // Visible ground-floor entrance and awning.
+ ib(windowDark,x,base+.12,z+d/2+.018,w*.22,.24,.026);ib(mat,x,base+.28,z+d/2+.075,w*.34,.043,.16)
 }
+box(floor,40,.65,43,0,-2.19,-.7,ground,.10);
+box(floor,40.15,.075,43.15,0,-2.53,-.7,mats.edge,.015);
+const xs=[-15.5,-10.5,-5.25,0,5.25,10.5,15.5],zs=[-17.5,-12.5,-7.5,-2.5,2.5,7.5,12.5,17.5];
+for(const x of xs){ib(pavement,x,-1.82,-.1,1.30,.10,40);ib(asphalt,x,-1.759,-.1,.88,.035,40)}
+for(const z of zs){ib(pavement,0,-1.82,z,37,.10,1.30);ib(asphalt,0,-1.755,z,37,.037,.88)}
+// Crosswalks and lane markings, kept above the road and below vehicles.
+for(const x of xs)for(const z of zs){for(let j=0;j<5;j++){ib(pavement,x-.30+j*.15,-1.730,z+.67,.072,.007,.24);ib(pavement,x+.67,-1.730,z-.30+j*.15,.24,.007,.072)}}
+for(const x of xs)for(let z=-19;z<20;z+=1.15){if(zs.some(v=>Math.abs(z-v)<.9))continue;ib(pavement,x,-1.730,z,.024,.008,.36)}
+for(const z of zs)for(let x=-18;x<19;x+=1.15){if(xs.some(v=>Math.abs(x-v)<.9))continue;ib(pavement,x,-1.730,z,.36,.008,.024)}
+// A network of connected urban blocks surrounding the seven project sites.
+const reserved=(x,z)=>locations.some((p,i)=>Math.abs(x-p.x)<(i===1?4.0:3.6)&&Math.abs(z-p.z)<(i===1?3.1:2.8));
+let n=0;
+for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){
+ const x=(xs[i]+xs[i+1])/2,z=(zs[j]+zs[j+1])/2;
+ if(reserved(x,z))continue;
+ const park=(i===0&&j===3)||(i===5&&j===5)||(i===2&&j===0)||(i===4&&j===6);
+ if(park){ib(turf,x,-1.77,z,3.76,.09,3.65);ib(pavement,x,-1.71,z,.22,.018,3.45);ib(pavement,x,-1.71,z,3.45,.018,.22);for(let k=0;k<12;k++)tree(x+(k%4-1.5)*.83,z+(Math.floor(k/4)-1)*1.02,n++);if(i===0){ib(lake,x-.75,-1.701,z-.75,1.08,.015,1.15)}continue}
+ ib(pavement,x,-1.79,z,3.77,.13,3.63);
+ for(let dx of [-1.0,1.0])for(let dz of [-.98,.98]){
+ const bx=x+dx,bz=z+dz;if(reserved(bx,bz))continue;
+ const central=Math.max(0,1-Math.hypot(bx,bz)/24),q=hash(n*33+9),h=.62+Math.pow(q,1.5)*(1.15+central*3.8),w=.88+hash(n*3+7)*.48,d=.87+hash(n*5+11)*.55;
+ building(bx,bz,w,d,h,n++);if(n%3===0)tree(bx+.72,bz+.72,n++);
+ }
+}
+for(let i=0;i<xs.length;i++)for(let j=0;j<zs.length-1;j++){const x=xs[i],z=(zs[j]+zs[j+1])/2;if(!reserved(x+.83,z)){tree(x+.86,z-.75,n++);tree(x+.86,z+.75,n++)}}
+for(let i=0;i<zs.length;i++)for(let j=0;j<xs.length-1;j++){const x=(xs[j]+xs[j+1])/2,z=zs[i];if(!reserved(x,z+.83))tree(x,z+.86,n++)}
+// City edge: planted promenade, continuous perimeter roads.
+for(let x=-18;x<=18;x+=1.1){tree(x,-20,n++);tree(x,19.5,n++)}
+for(let z=-18;z<19;z+=1.2){tree(-18.8,z,n++);tree(18.8,z,n++)}
 function district(s,i){
  const g=new THREE.Group();world.add(g);g.position.copy(locations[i]);groups.push(g);exhibits.push(g);
- districtBase(g,i);
- const marker=sign(g,s.num+' / '+s.name.toUpperCase(),3.7,0,-1.58,3.05);marker.rotation.x=-.1;
- // Etched registration marks on each manufactured tile.
- for(let k=0;k<5;k++){const x=(k-2)*.40;line(g,[V(x,-1.84,2.68),V(x,-1.84,2.83)],lineM)}
+ // Flush public plaza embedded into the ground rather than a floating tile.
+ const w=i===1?7.4:6.85,d=i===1?5.4:5.15;
+ box(g,w,.09,d,0,-1.82,0,pavement,.025);
+ box(g,w-.12,.018,d-.12,0,-1.766,0,i===0?turf:ground,.01);
+ const hit=mesh(g,new THREE.BoxGeometry(w,.035,d),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,-1.74,0);hit.userData.chapter=i;pickables.push(hit);
+ const marker=sign(g,s.num+' / '+s.name.toUpperCase(),3.6,0,-1.54,d/2-.10);marker.rotation.x=-.10;
+ // Campus framing: trees, bollards, public seating.
+ for(const side of [-1,1])for(let k=0;k<3;k++){const px=locations[i].x+side*(w/2-.20),pz=locations[i].z-1.65+k*1.48;tree(px,pz,n++)}
  return g
 }
 stations.forEach(district);
-const links=[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[1,5],[2,5],[3,6],[4,6]];
-for(let i=0;i<links.length;i++){
- const [a,b]=links[i],p=locations[a],q=locations[b],v=q.clone().sub(p),d=v.length(),dir=v.clone().normalize(),start=p.clone().addScaledVector(dir,a===0?3.45:3.1),end=q.clone().addScaledVector(dir,b===0?-3.45:-3.1),mid=start.clone().lerp(end,.5),len=start.distanceTo(end);if(len<.05)continue;
- const g=new THREE.Group();g.position.set(mid.x,-2.02,mid.z);g.rotation.y=Math.atan2(dir.x,dir.z);world.add(g);bridges.push(g);
- box(g,.95,.18,len,0,0,0,mats.dark,.03);box(g,.89,.045,len,0,.11,0,mats.edge,.012);
- for(const x of [-.38,.38]){box(g,.034,.04,len,x,.15,0,mats.copper,0);for(let j=0;j<=Math.ceil(len/.65);j++){const z=-len/2+j*len/Math.ceil(len/.65);box(g,.055,.21,.055,x,.25,z,mats.edge,.008)}}
- for(let j=0;j<Math.ceil(len/.34);j++)box(g,.68,.008,.018,0,.14,-len/2+(j+.5)*len/Math.ceil(len/.34),mats.dark,0);
- const capsule=box(g,.11,.06,.20,0,.22,0,mats.ivory,.018);animated.push(t=>{capsule.position.z=((t*.18+i*.137)%1-.5)*len});
+// Additional architectural landmarks frame the infrastructure / lab / career sites.
+for(const i of [2,3,4,5,6]){
+ const p=locations[i],sg=i%2===0?1:-1;
+ for(let k=0;k<3;k++){const x=p.x+sg*(3.95+k*.68),z=p.z-2.15+k*.87;if(Math.abs(x)<18&&Math.abs(z)<19&&!reserved(x,z))building(x,z,.74,.82,1.05+hash(i*19+k)*2.8,n++)}
 }
+for(const {geo,mat,items}of batches.values()){
+ const batch=new THREE.InstancedMesh(geo,mat,items.length);items.forEach((m,i)=>batch.setMatrixAt(i,m));batch.instanceMatrix.needsUpdate=true;batch.castShadow=mat!==windowDark&&mat!==glass&&mat!==windowWarm&&mat!==asphalt;batch.receiveShadow=true;batch.computeBoundingSphere();floor.add(batch)
+}
+// Small traffic vehicles travel along the street network continuously.
+const carGeo=new THREE.BoxGeometry(.18,.12,.35),carMats=[mats.ivory,mats.copper,material(0x74858a,.2,.57),material(0x4f5f4a,.12,.65)];
+for(let k=0;k<28;k++){const axis=k%2,x=xs[k%xs.length],z=zs[(k*3)%zs.length],g=new THREE.Group();floor.add(g);mesh(g,carGeo,carMats[k%4],0,.07,0);box(g,.14,.06,.16,0,.15,-.025,glass,.008);g.rotation.y=axis?Math.PI/2:0;
+ animated.push(t=>{const u=((t*(.017+(k%4)*.003)+hash(k*71))%1);g.position.set(axis?-18+36*u:x+(k%3-1)*.19,-1.73,axis?z+(k%3-1)*.18:-19+38*u)})}
 // The physical atlas: two hinged covers and folded pages. It appears only
 // during the explicit opening sequence; the overview is never auto-triggered.
 const book=new THREE.Group();scene.add(book);book.position.y=-.1;book.visible=false;
@@ -108,8 +160,8 @@ animated.push((t)=>{earth.rotation.y=t*.085+.15;earth.rotation.z=-.1;orbit.rotat
 }
 // 01: geospatial diorama. Solid buildings, navigable street grid and voice marker.
 {
-const g=groups[1],map=new THREE.Group();map.rotation.y=-.12;g.add(map);
-box(map,6.7,.18,4.8,0,-1.75,0,mats.graphite);
+const g=groups[1],map=new THREE.Group();map.rotation.y=0;g.add(map);
+box(map,6.7,.10,4.8,0,-1.76,0,pavement);
 const roads=[-2.1,-.55,1.1,2.5];const rows=[-1.8,-.25,1.35];
 for(const x of roads)box(map,.23,.018,4.55,x,-1.64,0,mats.dark,0);
 for(const z of rows)box(map,6.45,.018,.22,0,-1.64,z,mats.dark,0);
@@ -218,15 +270,15 @@ function render(now){
  const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;const t=now/1000,mobile=innerWidth<760;
  position=reduce?desired:lerp(position,desired,1-Math.exp(-dt*5.5));
  const target=V(0,-.4,0),cam=V(0,0,0);
- if(overview){const a=(reduce?.45:.45+orbitX*.45+Math.sin(t*.08)*.075);cam.set(Math.sin(a)*(mobile?34:31),mobile?36:31,Math.cos(a)*(mobile?34:31));target.set(0,-.7,-1.6)}
+ if(overview){const a=(reduce?.52:.52+orbitX*.45+Math.sin(t*.08)*.065);cam.set(Math.sin(a)*(mobile?49:46),mobile?49:43,Math.cos(a)*(mobile?49:46));target.set(0,-.7,-1.2)}
  else{const lo=Math.floor(position),hi=Math.min(6,lo+1),u=position-lo,p=locations[lo].clone().lerp(locations[hi],u),preset=cinematic[selected];target.copy(p).add(preset.target);cam.copy(p).add(preset.offset);if(mobile)cam.add(V(0,2,2.4));cam.x+=orbitX*2.4;cam.y+=orbitY*1.7}
  if(unfoldStart>=0){
   const e=t-unfoldStart,f=smooth((e-.55)/1.25),open=smooth(e/.85),reveal=smooth((e-1.25)/1.45),rise=smooth((e-1.65)/1.25);
   book.visible=e<1.8;book.scale.setScalar(1-.9*smooth((e-1.20)/.6));bookLeft.rotation.z=-Math.PI*.47*(1-open);bookRight.rotation.z=Math.PI*.47*(1-open);
-  world.visible=e>.95;groups.forEach((g,i)=>{const local=smooth((e-1.1-i*.075)/1.35);g.position.copy(locations[i]).multiplyScalar(local);g.position.y=-3*(1-local);g.scale.setScalar(.12+.88*local)});
+  world.visible=e>.95;floor.scale.setScalar(Math.max(.001,smooth((e-1.15)/1.7)));groups.forEach((g,i)=>{const local=smooth((e-1.1-i*.075)/1.35);g.position.copy(locations[i]).multiplyScalar(local);g.position.y=-3*(1-local);g.scale.setScalar(.12+.88*local)});
   bridges.forEach((g,i)=>{const a=smooth((e-1.75-i*.045)/.65);g.visible=a>.01;g.scale.set(1,1,Math.max(.001,a))});
   const start=V(7,8,11);cam.lerpVectors(start,cam,f);target.y=lerp(-.1,-.7,reveal);
-  if(e>3.25){unfoldStart=-1;book.visible=false;world.visible=true;groups.forEach((g,i)=>{g.position.copy(locations[i]);g.scale.setScalar(1)});bridges.forEach(g=>{g.visible=true;g.scale.setScalar(1)});unfoldButton.disabled=false;worldLabel.textContent='WORLD / OVERVIEW'}
+  if(e>3.25){unfoldStart=-1;book.visible=false;world.visible=true;floor.scale.setScalar(1);groups.forEach((g,i)=>{g.position.copy(locations[i]);g.scale.setScalar(1)});bridges.forEach(g=>{g.visible=true;g.scale.setScalar(1)});unfoldButton.disabled=false;worldLabel.textContent='WORLD / OVERVIEW'}
  }else if(flyStart>=0){const e=(t-flyStart)/1.65,q=smooth(e);const lift=Math.sin(Math.PI*clamp(e,0,1))*4;cam.lerpVectors(flyFrom,cam,q);cam.y+=lift;target.lerpVectors(flyTo,target,q);if(e>=1)flyStart=-1}
  if(!reduce){cam.x+=mouseX*.12;cam.y+=mouseY*.10}
  camera.position.copy(cam);lookAtTarget.copy(target);camera.lookAt(target);
