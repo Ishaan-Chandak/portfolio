@@ -357,4 +357,4 @@ form.addEventListener('submit',e=>{e.preventDefault();run(input.value)});
 input.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){e.preventDefault();if(historyIndex===history.length)draft=input.value;historyIndex=Math.max(0,historyIndex-1);input.value=history[historyIndex]||''}else if(e.key==='ArrowDown'){e.preventDefault();historyIndex=Math.min(history.length,historyIndex+1);input.value=historyIndex===history.length?draft:history[historyIndex]}else if(e.key==='Tab'&&input.value.trim()){const partial=input.value.trim().toLowerCase(),matches=completions.filter(x=>x.startsWith(partial));if(matches.length){e.preventDefault();if(matches.length===1)input.value=matches[0];else{line(matches.join('  '));scroll()}}}else if(e.ctrlKey&&e.key.toLowerCase()==='l'){e.preventDefault();screen.replaceChildren()}});
 document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>{run(b.dataset.command);input.focus({preventScroll:true})}));
 })();
-</script><script type="module" src="hero-three.js"></script></body></html>
+</script><script type="module" src="hero-three.js?v=65a3764"></script></body></html>
