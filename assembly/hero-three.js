@@ -15,22 +15,22 @@ if(host&&fallback)try{install()}catch(e){host.dataset.renderer='canvas';console.
 function install(){
 const canvas=document.createElement('canvas');canvas.className='hero3d-canvas';canvas.setAttribute('aria-hidden','true');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.91;
 renderer.setClearColor(0x101013,1);
 host.append(canvas);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(37,1,.1,40);
 camera.position.set(0,.15,7.8);camera.lookAt(0,0,0);
 const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.045);
-scene.environment=env.texture;scene.environmentIntensity=.82;room.dispose();pmrem.dispose();
+scene.environment=env.texture;scene.environmentIntensity=.60;room.dispose();pmrem.dispose();
 const bg=document.createElement('canvas');bg.width=bg.height=256;const bgc=bg.getContext('2d'),gradient=bgc.createRadialGradient(110,90,3,128,128,170);gradient.addColorStop(0,'#302a28');gradient.addColorStop(.45,'#1d1d20');gradient.addColorStop(1,'#0a0b0e');bgc.fillStyle=gradient;bgc.fillRect(0,0,256,256);const bgtex=new THREE.CanvasTexture(bg);bgtex.colorSpace=THREE.SRGBColorSpace;scene.background=bgtex;
 function light(color,intensity,x,y,z){const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);scene.add(l)}
-light(0xffe0c6,4.1,-3,5,5);light(0xb7d8ff,2.0,5,1,-2);light(0xff7e3c,2.1,1,-3,-4);scene.add(new THREE.HemisphereLight(0xdce7ff,0x584137,.7));
+light(0xffe0c6,2.5,-3,5,5);light(0xb7d8ff,1.35,5,1,-2);light(0xff7e3c,1.35,1,-3,-4);scene.add(new THREE.HemisphereLight(0xdce7ff,0x584137,.7));
 const root=new THREE.Group();scene.add(root);
-const titanium=new THREE.MeshStandardMaterial({color:0x76787f,metalness:.93,roughness:.29,envMapIntensity:1.15});
+const titanium=new THREE.MeshStandardMaterial({color:0x4c5059,metalness:.93,roughness:.35,envMapIntensity:1.15});
 const graphite=new THREE.MeshStandardMaterial({color:0x22252c,metalness:.8,roughness:.32,envMapIntensity:1});
-const silver=new THREE.MeshStandardMaterial({color:0xb9b6ac,metalness:.95,roughness:.24,envMapIntensity:1.25});
+const silver=new THREE.MeshStandardMaterial({color:0x93949a,metalness:.95,roughness:.31,envMapIntensity:1.25});
 const copper=new THREE.MeshStandardMaterial({color:0xb96a38,metalness:.87,roughness:.33,envMapIntensity:1.2});
-const warm=new THREE.MeshStandardMaterial({color:0xe39453,emissive:0xff8734,emissiveIntensity:2.0,metalness:.35,roughness:.35});
+const warm=new THREE.MeshStandardMaterial({color:0xe39453,emissive:0xff8734,emissiveIntensity:1.0,metalness:.35,roughness:.35});
 const soft=new THREE.MeshStandardMaterial({color:0x653e2d,emissive:0xdb6e2e,emissiveIntensity:.5,metalness:.4,roughness:.4});
 const glass=new THREE.MeshPhysicalMaterial({color:0xb8d2d4,metalness:.07,roughness:.12,transmission:.64,thickness:.42,ior:1.45,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.1,transparent:true,opacity:.85});
 const coreMat=new THREE.MeshStandardMaterial({color:0xe4b18c,metalness:.62,roughness:.24,emissive:0xb84b21,emissiveIntensity:.45});
@@ -98,11 +98,11 @@ const pc=new THREE.BufferGeometry(),pos=[],colors=[],c1=new THREE.Color(0xc99e7f
 for(let i=0;i<1550;i++){const y=rand(i*7+3)*2-1,a=rand(i*17+6)*Math.PI*2,r=Math.sqrt(1-y*y),rad=.48+rand(i*31+9)*.89;pos.push(Math.cos(a)*r*rad,y*rad,Math.sin(a)*r*rad);const c=c1.clone().lerp(c2,rand(i*13+4)*.75);colors.push(c.r,c.g,c.b)}
 pc.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));pc.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));const cloud=new THREE.Points(pc,new THREE.PointsMaterial({size:.022,map:tex,vertexColors:true,transparent:true,opacity:.68,depthWrite:false,blending:THREE.AdditiveBlending}));const cloudGroup=new THREE.Group();cloudGroup.add(cloud);root.add(cloudGroup);phase(cloudGroup,.42,.88,V(.1,0,0));
 const pulseRoot=new THREE.Group();root.add(pulseRoot);phase(pulseRoot,.69,.98);
-const pulseMat=new THREE.MeshStandardMaterial({color:0xffc49a,emissive:0xff9a54,emissiveIntensity:4.3,roughness:.3,metalness:.1});
+const pulseMat=new THREE.MeshStandardMaterial({color:0xffc49a,emissive:0xff9a54,emissiveIntensity:2.1,roughness:.3,metalness:.1});
 const pulses=new THREE.InstancedMesh(new THREE.SphereGeometry(.019,8,6),pulseMat,curves.length);pulses.instanceMatrix.setUsage(THREE.DynamicDrawUsage);pulses.frustumCulled=false;pulseRoot.add(pulses);
 const marker=add(root,new THREE.TorusGeometry(.092,.009,7,32),warm);marker.visible=false;
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),nodeWorld=new THREE.Vector3();
-let composer=null;try{composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(512,512),.83,.38,1.05));composer.addPass(new OutputPass())}catch{composer=null}
+let composer=null;try{composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(512,512),.45,.29,1.25));composer.addPass(new OutputPass())}catch{composer=null}
 let width=0,height=0,dpr=0,last=0,animTime=0,active=false,failed=false,triggerTime=-100,lastTrigger=-100,completed=false,lastRendered=-100,hover=-1;
 function disable(e){failed=true;active=false;host.classList.remove('hero3d-active');host.dataset.renderer='canvas';if(e)console.warn('Assembly hero reverted to Canvas.',e);return false}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();disable()});
@@ -122,7 +122,7 @@ function draw(state){
  root.rotation.set(pitch+.08+idle*.5,yaw+idle,-.29+idle*.25);
  ringGroups.forEach((x,i)=>{x.orbit.rotation.z=reduced?0:animTime*x.rate*(1+energy*.5)});
  seed.rotation.set(animTime*.15,animTime*.22,animTime*.09);coreCoils.rotation.set(animTime*.07,animTime*.12,0);cloud.rotation.y=animTime*.045;
- centralLamp.intensity=6+energy*10;coreMat.emissiveIntensity=.42+energy*1.4;
+ centralLamp.intensity=2.2+energy*3.2;coreMat.emissiveIntensity=.28+energy*.7;
  scene.updateMatrixWorld(true);hover=-1;if(mouse&&p>.95&&!drag){pointer.set(mouse[0]/w*2-1,1-mouse[1]/h*2);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObject(sockets,false);if(hits.length)hover=hits[0].instanceId;else{let best=16;for(let i=0;i<count;i++){nodeWorld.copy(nodePositions[i]);nodeRoot.localToWorld(nodeWorld);nodeWorld.project(camera);const dist=Math.hypot((nodeWorld.x-pointer.x)*w/2,(nodeWorld.y-pointer.y)*h/2);if(dist<best){best=dist;hover=i}}}}
  marker.visible=hover>=0&&p>.95;if(marker.visible){marker.position.copy(nodePositions[hover]);marker.quaternion.setFromUnitVectors(V(0,0,1),nodePositions[hover].clone().normalize())}
  updatePulse(animTime,energy,hover,reduced);
