@@ -77,7 +77,7 @@ function install(){
  const markMat=new THREE.LineBasicMaterial({color:0x555154,transparent:true,opacity:.38});
  for(let i=0;i<4;i++){const a=i*Math.PI/2+.25,p=V(Math.cos(a)*1.3,-1.99,Math.sin(a)*1.3),q=V(Math.cos(a)*1.43,-1.99,Math.sin(a)*1.43);marks.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p,q]),markMat))}
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
- let width=0,height=0,dpr=0,last=0,lastFrame=-100,anim=0,active=false,failed=false,oldTrigger=-100,exploded=false,spread=0,hover=-1;
+ let width=0,height=0,dpr=0,last=0,lastFrame=-100,anim=0,active=false,failed=false,oldTrigger=-100,exploded=false,spread=0,hover=-1,sequence=-1,emitted=false;
  function disable(e){failed=true;host.classList.remove('hero3d-active');host.dataset.renderer='canvas';if(e)console.warn('Assembly fallback',e);return false}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();disable()});
  function resize(w,h){const ratio=Math.min(w<430?1.25:1.6,devicePixelRatio||1);if(w===width&&h===height&&ratio===dpr)return;
@@ -88,12 +88,12 @@ function install(){
   if(failed||!w||!h)return false;const dt=clamp(t-last,0,.06);last=t;if(!paused&&!reduced)anim+=dt;if(active&&w===width&&h===height&&!drag&&!reduced&&t-lastFrame<1/42)return true;
   try{
    resize(w,h);const p=clamp(progress);
-   if(p<.04){exploded=false;spread=0;oldTrigger=trigger}
-   if(trigger!==oldTrigger){if(trigger>=0&&p>.96)exploded=!exploded;oldTrigger=trigger}
-   const want=exploded?1:0;spread=reduced?want:spread+(want-spread)*.08;
+   if(p<.04){exploded=false;spread=0;oldTrigger=trigger;sequence=-1;emitted=false}
+   if(trigger!==oldTrigger){if(trigger>=0&&p>.96&&!reduced&&sequence<0){sequence=anim;emitted=false}oldTrigger=trigger}
+   const elapsed=sequence<0?-1:anim-sequence;let want=0;if(elapsed>=0){if(elapsed<.44)want=.85*smooth(elapsed/.44);else if(elapsed<1.12)want=.85*(1-smooth((elapsed-.44)/.68));if(elapsed>=1.12&&!emitted){emitted=true;window.dispatchEvent(new CustomEvent('assembly:converged'))}if(elapsed>=1.6){sequence=-1;want=0}}spread=reduced?0:spread+(want-spread)*.18;
    camera.position.z=Math.max(8.55,6.65/Math.min(1,camera.aspect))+spread*2.1;camera.lookAt(0,0,0);
    const idle=reduced?0:anim*.14;
-   root.rotation.set(.16+pitch*.65,yaw*.8+idle,-.16);
+   root.rotation.set(.16+pitch*.65,yaw*.8+idle+(elapsed>=0?.22*Math.sin(Math.PI*clamp(elapsed/1.6)):0),-.16);
    guideGroup.visible=p>.015&&p<.96;guideGroup.children.forEach(x=>x.material.opacity=.30*(1-p));
    marks.visible=p>.9;
    for(const x of parts){const v=smooth((p-x.start)/(x.end-x.start));x.mesh.visible=v>.001;
