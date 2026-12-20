@@ -44,11 +44,11 @@ function ringGeometry(r,width,depth,a,b){
  // Bevelled annular rail, octagonal cross-section, radial sweep.
  const bevel=Math.min(width,depth)*.22, hw=width/2,hd=depth/2,section=[[-hw+bevel,-hd],[hw-bevel,-hd],[hw,-hd+bevel],[hw,hd-bevel],[hw-bevel,hd],[-hw+bevel,hd],[-hw,hd-bevel],[-hw,-hd+bevel]],count=Math.max(12,Math.ceil((b-a)*32)),pos=[],idx=[];
  for(let i=0;i<=count;i++){const t=a+(b-a)*i/count;for(const [dr,z] of section)pos.push((r+dr)*Math.cos(t),(r+dr)*Math.sin(t),z)}
- for(let i=0;i<count;i++)for(let j=0;j<8;j++){const k=i*8+j,n=i*8+(j+1)%8;idx.push(k,n,k+8,n,n+8,k+8)}
- for(let j=1;j<7;j++){idx.push(0,j+1,j);const k=count*8;idx.push(k,k+j,k+j+1)}
+ for(let i=0;i<count;i++)for(let j=0;j<8;j++){const k=i*8+j,n=i*8+(j+1)%8;idx.push(k,k+8,n,n,k+8,n+8)}
+ for(let j=1;j<7;j++){idx.push(0,j,j+1);const k=count*8;idx.push(k,k+j+1,k+j)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g
 }
-function band(parent,r,rx,ry,rz,n,start,offset){
+function band(r,rx,ry,rz,n,start,offset){
  const shell=new THREE.Group(),orbit=new THREE.Group();shell.rotation.set(rx,ry,rz);shell.add(orbit);root.add(shell);phase(shell,start,start+.32,offset);ringGroups.push({orbit,rate:((n%2)?1:-1)*(.045+n*.004)});
  const metal=[],edges=[],inlay=[],panel=[],t=2*Math.PI/n;
  for(let i=0;i<n;i++){
@@ -107,7 +107,7 @@ let width=0,height=0,dpr=0,last=0,animTime=0,active=false,failed=false,triggerTi
 function disable(e){failed=true;active=false;host.classList.remove('hero3d-active');host.dataset.renderer='canvas';if(e)console.warn('Assembly hero reverted to Canvas.',e);return false}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();disable()});
 function resize(w,h){const ratio=Math.min(w<430?1.2:1.55,window.devicePixelRatio||1);if(width===w&&height===h&&dpr===ratio)return;const changed=width!==w||height!==h;width=w;height=h;dpr=ratio;renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);if(composer){composer.setPixelRatio(ratio);composer.setSize(w,h)}if(changed){camera.aspect=w/h;const fitRadius=2.03;const halfFov=THREE.MathUtils.degToRad(camera.fov/2),fit=fitRadius/Math.tan(halfFov)/Math.min(1,camera.aspect);camera.position.set(0,.15,Math.max(6.75,fit*1.09));camera.lookAt(0,0,0);camera.updateProjectionMatrix()}}
-function updatePulse(t,energy,selected,reduced){const q=new THREE.Vector3();for(let i=0;i<curves.length;i++){const x=curves[i],u=reduced?x.phase:(t*x.speed+x.phase)%1;x.curve.getPoint(u,q);dummy.position.copy(q);dummy.quaternion.identity();const size=1+energy*1.9+(x.a===selected||x.b===selected?.7:0);dummy.scale.setScalar(size);dummy.updateMatrix();pulses.setMatrixAt(i,dummy.matrix)}pulses.instanceMatrix.needsUpdate=true}
+function updatePulse(t,energy,selected,reduced){const q=new THREE.Vector3();for(let i=0;i<curves.length;i++){const x=curves[i],u=reduced?x.phase:(t*x.speed+x.phase)%1;x.curve.getPoint(u,q);dummy.position.copy(q);dummy.quaternion.identity();const size=1+energy*1.9+((x.a===selected||x.b===selected)?.7:0);dummy.scale.setScalar(size);dummy.updateMatrix();pulses.setMatrixAt(i,dummy.matrix)}pulses.instanceMatrix.needsUpdate=true}
 function draw(state){
  if(failed)return false;const {w,h,t,progress,paused,reduced,yaw,pitch,drag,pointer:mouse,trigger}=state;
  if(!w||!h)return false;
