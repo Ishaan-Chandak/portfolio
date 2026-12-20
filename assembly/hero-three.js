@@ -83,7 +83,7 @@ function install(){
  function resize(w,h){const ratio=Math.min(w<430?1.25:1.6,devicePixelRatio||1);if(w===width&&h===height&&ratio===dpr)return;
  width=w;height=h;dpr=ratio;renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;
  // Fit the entire sculpture, including its exploded state, on narrow screens.
- camera.position.set(0,.02,Math.max(7.75,5.8/Math.min(1,camera.aspect)));camera.lookAt(0,0,0);camera.updateProjectionMatrix()}
+ camera.position.set(0,.02,Math.max(8.55,6.65/Math.min(1,camera.aspect)));camera.lookAt(0,0,0);camera.updateProjectionMatrix()}
  function draw({w,h,t,progress,paused,reduced,yaw,pitch,drag,pointer:mouse,trigger}){
   if(failed||!w||!h)return false;const dt=clamp(t-last,0,.06);last=t;if(!paused&&!reduced)anim+=dt;if(active&&w===width&&h===height&&!drag&&!reduced&&t-lastFrame<1/42)return true;
   try{
@@ -91,6 +91,7 @@ function install(){
    if(p<.04){exploded=false;spread=0;oldTrigger=trigger}
    if(trigger!==oldTrigger){if(trigger>=0&&p>.96)exploded=!exploded;oldTrigger=trigger}
    const want=exploded?1:0;spread=reduced?want:spread+(want-spread)*.08;
+   camera.position.z=Math.max(8.55,6.65/Math.min(1,camera.aspect))+spread*2.1;camera.lookAt(0,0,0);
    const idle=reduced?0:anim*.14;
    root.rotation.set(.16+pitch*.65,yaw*.8+idle,-.16);
    guideGroup.visible=p>.015&&p<.96;guideGroup.children.forEach(x=>x.material.opacity=.30*(1-p));
