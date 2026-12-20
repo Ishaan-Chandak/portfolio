@@ -52,10 +52,10 @@ function install(){
    }
    for(let side=0;side<8;side++){
      const start=idx.length;
-     for(let j=0;j<n;j++){const k=j*8+side,l=j*8+(side+1)%8;idx.push(k,k+8,l,l,k+8,l+8)}
+     for(let j=0;j<n;j++){const k=j*8+side,l=j*8+(side+1)%8;idx.push(k,l,k+8,l,l+8,k+8)}
      groups.push({start,count:idx.length-start,material:side===0||side===4?0:1});
    }
-   const start=idx.length,last=n*8;for(let k=1;k<7;k++){idx.push(0,k,k+1,last,last+k+1,last+k)}
+   const start=idx.length,last=n*8;for(let k=1;k<7;k++){idx.push(0,k+1,k,last,last+k,last+k+1)}
    groups.push({start,count:idx.length-start,material:1});
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(idx);groups.forEach(x=>g.addGroup(x.start,x.count,x.material));g.computeVertexNormals();return g;
  }
