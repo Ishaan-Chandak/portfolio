@@ -8,7 +8,7 @@ const host=document.querySelector('#atlas-space'),cv=document.querySelector('#sp
 if(host&&cv)try{boot()}catch(e){console.warn('Atlas spatial mode unavailable:',e);document.body.classList.add('atlas-fallback');document.querySelector('#atlas-notice').textContent='Spatial mode unavailable. Reading archive remains available.'}
 function boot(){
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x141411);scene.fog=new THREE.Fog(0x141411,23,89);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x141411);scene.fog=new THREE.Fog(0x141411,37,105);
 const camera=new THREE.PerspectiveCamera(43,1,.1,150);
 const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.09);scene.environment=env.texture;scene.environmentIntensity=.48;room.dispose();pmrem.dispose();
 scene.add(new THREE.HemisphereLight(0xe7dcc8,0x48423a,1.15));
@@ -24,10 +24,10 @@ function box(g,w,h,d,x,y,z,mat=mats.dark,r=.04){return mesh(g,r?new RoundedBoxGe
 function line(g,pts,mat=lineM){const o=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mat);g.add(o);return o}
 function tube(g,pts,r,mat=mats.copper){const c=new THREE.CatmullRomCurve3(pts);return mesh(g,new THREE.TubeGeometry(c,Math.max(16,pts.length*8),r,6,false),mat)}
 function textPlane(g,txt,w,h,x,y,z,opt={}){
- const c=document.createElement('canvas');c.width=Math.round(w*160);c.height=Math.round(h*160);const ctx=c.getContext('2d');ctx.scale(c.width/w,c.height/h);ctx.clearRect(0,0,w,h);
+ const c=document.createElement('canvas');c.width=Math.round(w*320);c.height=Math.round(h*320);const ctx=c.getContext('2d');ctx.scale(c.width/w,c.height/h);ctx.clearRect(0,0,w,h);
  if(opt.bg){ctx.fillStyle=opt.bg;ctx.fillRect(0,0,w,h)}if(opt.border){ctx.strokeStyle='#6c5e4d';ctx.lineWidth=.007;ctx.strokeRect(.015,.015,w-.03,h-.03)}
  ctx.font=(opt.bold?'700 ':'400 ')+(opt.size||.17)+'px '+(opt.mono===false?'Arial':'monospace');ctx.textBaseline='middle';ctx.textAlign=opt.align||'left';ctx.fillStyle=opt.color||'#d2c4ad';ctx.fillText(txt,opt.align==='center'?w/2:.06,h/2,w-.12);
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});return mesh(g,new THREE.PlaneGeometry(w,h),m,x,y,z)
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());const m=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});return mesh(g,new THREE.PlaneGeometry(w,h),m,x,y,z)
 }
 function sign(g,label,w,x,y,z){const p=textPlane(g,label,w,.32,x,y,z,{size:.12,border:true,bg:'#24221e',color:'#e5b786',align:'center'});return p}
 const stations=[
@@ -156,15 +156,20 @@ cv.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&selected===0){const r=
 cv.addEventListener('pointercancel',()=>drag=null);cv.addEventListener('lostpointercapture',()=>drag=null);
 addEventListener('pointermove',e=>{mouseX=(e.clientX/innerWidth-.5)*2;mouseY=(e.clientY/innerHeight-.5)*2},{passive:true});
 addEventListener('keydown',e=>{if(reading||e.altKey||e.ctrlKey||e.metaKey||['INPUT','TEXTAREA','BUTTON','A'].includes(document.activeElement?.tagName))return;if(['ArrowRight','ArrowDown','PageDown','ArrowLeft','ArrowUp','PageUp','Home','End'].includes(e.key)){e.preventDefault();select(e.key==='Home'?0:e.key==='End'?6:selected+(['ArrowRight','ArrowDown','PageDown'].includes(e.key)?1:-1))}});
-function resize(){const r=cv.getBoundingClientRect();if(r.width<2||r.height<2)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1.25:1.65));renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
-function render(now){raf=requestAnimationFrame(render);if(reading||document.hidden){last=now;return}const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;position=reduce?desired:lerp(position,desired,1-Math.exp(-dt*5.5));const z=-position*15,frac=Math.abs(position-Math.round(position)),travel=Math.sin(Math.PI*clamp(frac*2,0,1));const mobile=innerWidth<760,px=mobile?2.3:2.05;
+let renderWidth=0,renderHeight=0,renderRatio=0;
+function resize(){const r=cv.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<2||h<2)return false;
+const ratio=Math.min(devicePixelRatio||1,2.5,Math.sqrt(10000000/(w*h)));
+if(w===renderWidth&&h===renderHeight&&ratio===renderRatio)return true;
+renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderWidth=w;renderHeight=h;renderRatio=ratio;cv.dataset.resolution=cv.width+'x'+cv.height;return true}
+if('ResizeObserver' in window)new ResizeObserver(resize).observe(cv);
+function render(now){raf=requestAnimationFrame(render);if(reading||document.hidden||!resize()){last=now;return}const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;position=reduce?desired:lerp(position,desired,1-Math.exp(-dt*5.5));const z=-position*15,frac=Math.abs(position-Math.round(position)),travel=Math.sin(Math.PI*clamp(frac*2,0,1));const mobile=innerWidth<760,px=mobile?2.3:2.05;
  const orbit=reduce?0:orbitX,tilt=reduce?0:orbitY;
  const dist=mobile?12.3:12.8,look=V(px, .18,z-.15);camera.position.set(px+Math.sin(orbit*.43)*2.9+(!reduce?mouseX*.20:0),1.8+tilt+(!reduce?mouseY*.14:0)+travel*.32,z+dist+travel*1.1);camera.lookAt(look);
  // Frame right on wide displays, leaving negative space for chapter typography.
- if(!mobile){const ww=cv.clientWidth,hh=cv.clientHeight;camera.setViewOffset(ww,hh,-ww*.16,0,ww,hh)}else camera.clearViewOffset();
+ if(!mobile){const ww=renderWidth,hh=renderHeight;camera.setViewOffset(ww,hh,-ww*.16,0,ww,hh)}else camera.clearViewOffset();
  animated.forEach(fn=>fn(reduce?0:now/1000));renderer.render(scene,camera)
 }
 window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf)});
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);document.body.classList.add('atlas-fallback');notice.textContent='Spatial renderer lost. The reading archive is available.'});
-const initial=chapterFromHash();if(initial>=0)selected=initial;resize();update(selected);document.body.classList.add('atlas-spatial-ready');requestAnimationFrame(()=>{select(selected,{behavior:'instant',hash:false});sync()});raf=requestAnimationFrame(render)
+const initial=chapterFromHash();if(initial>=0)selected=initial;update(selected);document.body.classList.add('atlas-spatial-ready');resize();requestAnimationFrame(()=>{resize();select(selected,{behavior:'instant',hash:false});sync()});raf=requestAnimationFrame(render)
 }
