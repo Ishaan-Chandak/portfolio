@@ -76,21 +76,68 @@ function install(){
  const marks=new THREE.Group();scene.add(marks);
  const markMat=new THREE.LineBasicMaterial({color:0x555154,transparent:true,opacity:.38});
  for(let i=0;i<4;i++){const a=i*Math.PI/2+.25,p=V(Math.cos(a)*1.3,-1.99,Math.sin(a)*1.3),q=V(Math.cos(a)*1.43,-1.99,Math.sin(a)*1.43);marks.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p,q]),markMat))}
- const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+ 
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+const stage=document.createElement('div');stage.className='assembly-cinema';stage.hidden=true;stage.setAttribute('aria-hidden','true');
+const hud=document.createElement('div');hud.className='cinema-hud';hud.innerHTML='<div class="cinema-top"><span>ASSEMBLY / CONVERGENCE</span><span>SEQUENCE 001</span></div><div class="cinema-copy"><small id="cinema-phase">01 / RELEASE</small><strong id="cinema-word">DISPERSE.</strong></div><div class="cinema-bottom"><span>15 COMPONENTS / 03 STRANDS</span><div class="cinema-meter"><i></i></div><span>ESC TO EXIT</span></div>';stage.append(hud);document.body.append(stage);
+const fx=document.createElement('canvas');fx.className='cinema-fx';stage.append(fx);const cg=fx.getContext('2d');
+const streaks=Array.from({length:100},(_,i)=>({a:i*2.399963,r:.3+((i*71)%97)/100,d:(i%13)/13,c:i%4===0?'#e7ded0':'#f3694a'}));
+const cinema={on:false,start:0,rect:null,rotation:new THREE.Euler(),cancel:false};
+const easeOut=x=>1-Math.pow(1-clamp(x),4),easeInOut=x=>{x=clamp(x);return x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2};
+const phaseEl=hud.querySelector('#cinema-phase'),wordEl=hud.querySelector('#cinema-word'),meter=hud.querySelector('.cinema-meter i');
+let lastPhase='';
+function setPhase(phase,word){if(phase===lastPhase)return;lastPhase=phase;phaseEl.textContent=phase;wordEl.textContent=word;wordEl.animate?.([{transform:'translateY(30px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:340,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'})}
+function startCinema(){if(cinema.on)return;const r=host.getBoundingClientRect();cinema.rect={left:r.left,top:r.top,width:r.width,height:r.height};cinema.rotation.copy(root.rotation);cinema.on=true;cinema.start=performance.now();lastPhase='';stage.hidden=false;stage.insertBefore(canvas,hud);stage.classList.add('active');canvas.style.opacity='1';width=0;height=0;setPhase('01 / RELEASE','DISPERSE.')}
+function finishCinema(){if(!cinema.on)return;cinema.on=false;host.append(canvas);canvas.style.removeProperty('opacity');canvas.style.removeProperty('width');canvas.style.removeProperty('height');canvas.style.removeProperty('transform');stage.hidden=true;stage.classList.remove('active');width=0;height=0;parts.forEach(x=>{x.mesh.position.copy(x.anchor);x.mesh.rotation.set(0,0,0);x.mesh.scale.setScalar(1)});root.rotation.copy(cinema.rotation);spread=0}
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&cinema.on){e.preventDefault();finishCinema()}});
+window.addEventListener('pagehide',finishCinema);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishCinema()});
+function filmFX(t,w,h,energy){if(!cg)return;const d=Math.min(1.5,devicePixelRatio||1);if(fx.width!==Math.round(w*d)||fx.height!==Math.round(h*d)){fx.width=Math.round(w*d);fx.height=Math.round(h*d)}cg.setTransform(d,0,0,d,0,0);cg.clearRect(0,0,w,h);const cx=w/2,cy=h/2;
+ // Tangential motion graphics, never a strobing flash.
+ const intensity=t<1.4?smooth(t/.4)*(1-smooth((t-.7)/.7)):t<3.5?smooth((t-1.4)/.5)*(1-smooth((t-2.8)/.7)):0;
+ cg.lineCap='round';for(const x of streaks){const u=(t*.7+x.d)%1,r=Math.hypot(w,h)*(.08+.6*u)*x.r,a=x.a+t*.18,px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r*.64;cg.globalAlpha=intensity*(.18+.35*(1-u));cg.strokeStyle=x.c;cg.lineWidth=x.d>.8?1.8:.65;cg.beginPath();cg.moveTo(px,py);cg.lineTo(px-Math.cos(a)*(18+u*90),py-Math.sin(a)*(18+u*90));cg.stroke()}
+ const sync=clamp((t-3.0)/.62);if(t>3.0&&t<3.62){cg.globalAlpha=(1-sync)*.42;cg.strokeStyle='#ff795a';cg.lineWidth=1.4;const rr=Math.hypot(w,h)*sync;cg.strokeRect(cx-rr,cy-rr*.58,rr*2,rr*1.16)}
+ cg.globalAlpha=1;
+}
+function filmFrame(now){
+ const t=(now-cinema.start)/1000,w=innerWidth,h=innerHeight,rect=cinema.rect;
+ if(t>4.75){finishCinema();return false}
+ resize(w,h);const aspect=w/h,fit=Math.max(7.4,6.3/Math.min(1,aspect));
+ const expand=easeInOut(t/.65),returning=easeInOut((t-3.85)/.9);
+ // FLIP transition from original hero rectangle to a viewport-sized stage.
+ const z=expand*(1-returning),sx=(rect.width/w)+(1-rect.width/w)*z,sy=(rect.height/h)+(1-rect.height/h)*z;
+ const tx=(rect.left+rect.width/2-w/2)*(1-z),ty=(rect.top+rect.height/2-h/2)*(1-z);
+ canvas.style.transform='translate('+tx+'px,'+ty+'px) scale('+sx+','+sy+')';canvas.style.transformOrigin='center';
+ stage.style.setProperty('--cinema-opacity',String(z));hud.style.opacity=String(smooth(t/.4)*(1-smooth((t-3.9)/.6)));fx.style.opacity=String(z);meter.style.width=(clamp(t/4.75)*100)+'%';
+ if(t<1.35)setPhase('01 / RELEASE','DISPERSE.');else if(t<2.1)setPhase('02 / ORCHESTRATE','ALIGN.');else if(t<3.45)setPhase('03 / CONVERGE','ASSEMBLE.');else setPhase('04 / COMPLETE','ONE SYSTEM.');
+ let scatter=t<1.35?easeOut((t-.18)/1.0):t<2.1?1:1-easeInOut((t-2.1)/1.2);
+ const orbit=TAU*easeInOut((t-.45)/2.75),spin=TAU*easeInOut((t-.15)/3.45);
+ root.rotation.set(cinema.rotation.x*(1-z)+(.12+.18*Math.sin(t*1.7))*z,cinema.rotation.y+spin,cinema.rotation.z*(1-z)-.13*z);
+ camera.position.z=fit+scatter*(aspect>1?1.8:3.3);camera.lookAt(0,0,0);
+ guideGroup.visible=false;marks.visible=false;
+ for(const x of parts){const id=x.i*sections+x.k,delay=(id%5)*.072;const release=easeOut((t-.18-delay)/.83),settle=easeInOut((t-2.03-delay)/.87),amount=release*(1-settle);
+  const a=id*2.399963+orbit+Math.PI*x.i*.17,r=(aspect>1?Math.min(4.5,aspect*1.7):1.4)*(0.55+(id%5)*.12),yy=(id%5-2)*.72;
+  const dest=V(Math.cos(a)*r,yy+Math.sin(a)*.44,Math.sin(a)*1.3);
+  x.mesh.visible=true;x.mesh.position.copy(x.anchor).lerp(dest,amount);x.mesh.rotation.set(amount*(id%3-1)*2.4,amount*(Math.sin(id*3)*2.7+orbit),amount*Math.cos(id*5)*1.8);
+  x.mesh.scale.setScalar(1+amount*.10);x.mesh.material=[faceMats[x.i],edgeMats[x.i]];
+ }
+ filmFX(t,w,h,scatter);renderer.render(scene,camera);return true;
+}
+
  let width=0,height=0,dpr=0,last=0,lastFrame=-100,anim=0,active=false,failed=false,oldTrigger=-100,exploded=false,spread=0,hover=-1,sequence=-1,emitted=false;
- function disable(e){failed=true;host.classList.remove('hero3d-active');host.dataset.renderer='canvas';if(e)console.warn('Assembly fallback',e);return false}
+ function disable(e){finishCinema();failed=true;host.classList.remove('hero3d-active');host.dataset.renderer='canvas';if(e)console.warn('Assembly fallback',e);return false}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();disable()});
  function resize(w,h){const ratio=Math.min(w<430?1.25:1.6,devicePixelRatio||1);if(w===width&&h===height&&ratio===dpr)return;
  width=w;height=h;dpr=ratio;renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;
  // Fit the entire sculpture, including its exploded state, on narrow screens.
  camera.position.set(0,.02,Math.max(8.55,6.65/Math.min(1,camera.aspect)));camera.lookAt(0,0,0);camera.updateProjectionMatrix()}
  function draw({w,h,t,progress,paused,reduced,yaw,pitch,drag,pointer:mouse,trigger}){
-  if(failed||!w||!h)return false;const dt=clamp(t-last,0,.06);last=t;if(!paused&&!reduced)anim+=dt;if(active&&w===width&&h===height&&!drag&&!reduced&&t-lastFrame<1/42)return true;
+  if(failed||!w||!h)return false;if(cinema.on){try{if(filmFrame(performance.now()))return true}catch(e){return disable(e)}}const dt=clamp(t-last,0,.06);last=t;if(!paused&&!reduced)anim+=dt;if(active&&w===width&&h===height&&!drag&&!reduced&&t-lastFrame<1/42)return true;
   try{
    resize(w,h);const p=clamp(progress);
    if(p<.04){exploded=false;spread=0;oldTrigger=trigger;sequence=-1;emitted=false}
-   if(trigger!==oldTrigger){if(trigger>=0&&p>.96&&!reduced&&sequence<0){sequence=anim;emitted=false}oldTrigger=trigger}
-   const elapsed=sequence<0?-1:anim-sequence;let want=0;if(elapsed>=0){if(elapsed<.44)want=.85*smooth(elapsed/.44);else if(elapsed<1.12)want=.85*(1-smooth((elapsed-.44)/.68));if(elapsed>=1.12&&!emitted){emitted=true;window.dispatchEvent(new CustomEvent('assembly:converged'))}if(elapsed>=1.6){sequence=-1;want=0}}spread=reduced?0:spread+(want-spread)*.18;
+   if(trigger!==oldTrigger){oldTrigger=trigger;if(trigger>=0&&p>.96&&!reduced){startCinema();filmFrame(performance.now());return true}}
+   const elapsed=-1;spread=0;
    camera.position.z=Math.max(8.55,6.65/Math.min(1,camera.aspect))+spread*2.1;camera.lookAt(0,0,0);
    const idle=reduced?0:anim*.14;
    root.rotation.set(.16+pitch*.65,yaw*.8+idle+(elapsed>=0?.22*Math.sin(Math.PI*clamp(elapsed/1.6)):0),-.16);
